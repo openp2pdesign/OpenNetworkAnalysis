@@ -13,6 +13,7 @@ export default defineProduct({
     projectPage: {
         tabs: [{
             id: 'ona-our-network',
+            slug: 'our-network',
             title: 'ona_our_network_title',
             label: 'ona_our_network',
             help: 'ona_our_network_help',
