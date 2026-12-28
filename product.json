@@ -1,10 +1,10 @@
 {
-  "name": "openmetatemplate",
-  "title": "OpenMetaTemplate",
-  "description": "A minimal product for OpenMetaPlatform: projects with notes.",
-  "version": "0.4.0",
+  "name": "opennetworkanalysis",
+  "title": "OpenNetworkAnalysis",
+  "description": "The network of the people of a project: who discusses with whom, and who works on the same things.",
+  "version": "0.1.0",
   "platform": "0.5",
-  "prefix": "Tpl",
+  "prefix": "Ona",
   "layout": "shell",
-  "license": "MIT"
+  "license": "AGPL-3.0"
 }

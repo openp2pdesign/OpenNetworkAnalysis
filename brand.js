@@ -1,21 +1,18 @@
-// The template product's brand. The logos are in public/, served under
-// /product/ (bin/use-product copies public/ to the platform's app/public/product/).
+// The brand. The logos are provisional: to replace them, put the new files in
+// public/ with the same names.
+import { file } from './files.js';
+
 export const brand = {
-    name: 'OpenMetaTemplate',
-    // An EXAMPLE mark: replace it with your product's own, or delete the line
-    // (no mark: the name alone). A mark is one symbol repeated three times,
-    // attached to the name with no space, like OpenMetaDesign's "÷÷÷": here
-    // "---" (the hyphen-minus three times), so the page title reads "---OpenMetaTemplate".
-    // It is shown exactly as written. Plain text, at most 8 characters.
-    mark: '---',
-    title: 'OpenMetaTemplate',
-    description: 'A minimal product for OpenMetaPlatform: projects with notes.',
+    name: 'OpenNetworkAnalysis',
+    mark: '%%%',
+    title: 'OpenNetworkAnalysis',
+    description: 'The network of the people of a project: who discusses with whom, and who works on the same things.',
     logo: {
-        small: '/product/logo-small.svg',
-        large: '/product/logo-large.svg'
+        small: file('logo-small.svg'),
+        large: file('logo-large.svg')
     },
     headTags: [
-        '<link rel="icon" type="image/svg+xml" href="/product/logo-small.svg">',
-        '<meta name="theme-color" content="#2b6cb0">'
+        '<link rel="icon" type="image/svg+xml" href="' + file('logo-tile.svg') + '">',
+        '<meta name="theme-color" content="#253494">'
     ]
 };

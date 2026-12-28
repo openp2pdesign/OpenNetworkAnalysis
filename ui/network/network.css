@@ -1,0 +1,404 @@
+/* A network, its choices and its legend (network.html). From 640px of its own
+   width the panels are over the drawing; below, everything is in a column and
+   the page scrolls. The colours of the drawing are not here: the view gives
+   them (ui/our_network_look.js). */
+.ona.ona-network {
+    --ona-button: #236a9c;
+    --ona-button-pointed: #1f628f;
+    --ona-selected: #dce9f3;
+    --ona-ink: var(--omp-shell-ink, #0f172a);
+    --ona-ink-2: var(--omp-shell-ink-2, #475569);
+    --ona-line: var(--omp-shell-lines, #e2e8f0);
+    --ona-field: var(--omp-shell-field, #cbd5e1);
+    /* The width of the panels over the drawing */
+    --ona-wide: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: var(--ona-height, calc(100dvh - 5.5rem));
+    min-height: 30rem;
+    color: var(--ona-ink);
+    font-size: var(--omp-shell-text, 13px);
+    line-height: 1.45;
+}
+.ona .ona-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.ona .ona-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+.ona .ona-button {
+    min-height: calc(var(--omp-shell-size, 3px) * 10);
+    padding: 0 0.625rem;
+    border: 1px solid var(--ona-field);
+    border-radius: 0.25rem;
+    background: #fff;
+    color: var(--ona-ink);
+    font-weight: 500;
+}
+.ona .ona-button:hover {
+    border-color: var(--ona-button);
+}
+.ona .ona-button:disabled {
+    opacity: 0.5;
+}
+/* The selected one: also a darker border, not only the colour */
+.ona .ona-button[aria-pressed="true"] {
+    border-color: var(--ona-button);
+    background: var(--ona-selected);
+    box-shadow: inset 0 -2px 0 var(--ona-button);
+}
+.ona .ona-button.ona-strong {
+    border-color: var(--ona-button);
+    background: var(--ona-button);
+    color: #fff;
+}
+.ona .ona-button.ona-strong:hover {
+    background: var(--ona-button-pointed);
+}
+.ona p,
+.ona h3,
+.ona h4,
+.ona ul,
+.ona dl,
+.ona dd {
+    margin: 0;
+}
+.ona .ona-old {
+    padding: 0.375rem 0.625rem;
+    border: 1px solid #e4c77d;
+    border-radius: 0.25rem;
+    background: #fdf6e3;
+}
+.ona .ona-made {
+    color: var(--ona-ink-2);
+    font-size: var(--omp-shell-text-2, 12px);
+}
+.ona .ona-made a {
+    color: var(--ona-button);
+}
+
+/* The drawing, and the panels over it */
+.ona .ona-body {
+    position: relative;
+    display: grid;
+    flex: 1;
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    grid-template-rows: fit-content(62%) minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    min-height: 0;
+    padding: 0.5rem;
+    border: 1px solid var(--ona-line);
+    border-radius: 0.25rem;
+    overflow: hidden;
+}
+.ona .ona-drawing {
+    position: absolute;
+    inset: 0;
+}
+.ona .ona-grid,
+.ona .ona-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.ona .ona-grid,
+.ona .ona-names {
+    pointer-events: none;
+}
+.ona .ona-panel {
+    position: relative;
+    grid-column: 1;
+    align-self: start;
+    max-height: 100%;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--ona-line);
+    border-radius: 0.25rem;
+    background: #fff;
+    overflow: auto;
+}
+.ona .ona-choices {
+    grid-row: 1;
+}
+.ona .ona-chosen {
+    grid-row: 2;
+}
+.ona .ona-chosen:not(:has(*)) {
+    visibility: hidden;
+}
+.ona .ona-legend {
+    grid-row: 3;
+}
+.ona .ona-panel > summary {
+    font-weight: 500;
+    cursor: pointer;
+}
+.ona .ona-choice,
+.ona .ona-panel[open] > summary {
+    margin-bottom: 0.375rem;
+}
+.ona .ona-choice,
+.ona .ona-chosen,
+.ona .ona-legend {
+    row-gap: 0.375rem;
+}
+.ona .ona-panel p,
+.ona .ona-panel ul,
+.ona .ona-panel dl,
+.ona .ona-panel .ona-buttons {
+    margin-bottom: 0.375rem;
+}
+.ona .ona-heading {
+    margin-bottom: 0.25rem;
+    font-size: inherit;
+    font-weight: 500;
+}
+.ona .ona-less,
+.ona .ona-always,
+.ona .ona-kind {
+    color: var(--ona-ink-2);
+    font-size: var(--omp-shell-text-2, 12px);
+}
+.ona .ona-panel .ona-always {
+    margin: 0;
+    padding-top: 0.375rem;
+    border-top: 1px solid var(--ona-line);
+}
+.ona .ona-measures .ona-button {
+    min-height: calc(var(--omp-shell-size, 3px) * 9);
+    padding: 0 0.5rem;
+}
+.ona .ona-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0.375rem;
+    font-weight: 500;
+}
+.ona .ona-check input,
+.ona .ona-range input {
+    accent-color: var(--ona-button);
+}
+.ona .ona-range {
+    display: block;
+}
+.ona .ona-range input {
+    display: block;
+    width: 100%;
+}
+.ona .ona-note {
+    padding: 0.375rem 0.5rem;
+    border-radius: 0.25rem;
+    background: var(--omp-shell-surface-2, #f1f5f9);
+}
+
+/* The person or the line chosen */
+.ona .ona-name {
+    padding-right: 1.5rem;
+    margin-bottom: 0.375rem;
+    font-size: 1rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+.ona .ona-close {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    width: calc(var(--omp-shell-size, 3px) * 10);
+    height: calc(var(--omp-shell-size, 3px) * 10);
+    border: 0;
+    background: none;
+    color: var(--ona-ink-2);
+}
+.ona .ona-numbers > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.125rem 0;
+    border-top: 1px solid var(--ona-line);
+}
+.ona .ona-numbers dt {
+    color: var(--ona-ink-2);
+    font-weight: 400;
+}
+.ona .ona-numbers dd {
+    font-variant-numeric: tabular-nums;
+}
+.ona .ona-list {
+    padding: 0;
+    list-style: none;
+}
+.ona .ona-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: calc(100% + 0.5rem);
+    min-height: calc(var(--omp-shell-size, 3px) * 8);
+    margin: 0 -0.25rem;
+    padding: 0.125rem 0.25rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: none;
+    color: inherit;
+    text-align: left;
+}
+.ona .ona-row strong {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+.ona .ona-row span {
+    flex: none;
+    color: var(--ona-ink-2);
+}
+.ona .ona-row:hover {
+    background: var(--ona-selected);
+}
+.ona .ona-people .ona-row {
+    color: var(--ona-button);
+    font-weight: 500;
+}
+.ona .ona-dates li {
+    padding: 0.125rem 0;
+}
+.ona .ona-dates time {
+    display: block;
+    color: var(--ona-ink-2);
+    font-size: var(--omp-shell-text-2, 12px);
+}
+
+/* The legend */
+.ona .ona-circles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.25rem 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+.ona .ona-circles li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+}
+.ona .ona-circle {
+    display: inline-block;
+    flex: none;
+    border: 1px solid;
+    border-radius: 50%;
+}
+.ona .ona-numbered {
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+}
+.ona .ona-key {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.ona .ona-key svg {
+    flex: none;
+}
+
+/* What is happening, or what went wrong */
+.ona .ona-card {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    width: min(22rem, calc(100% - 2rem));
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--ona-field);
+    border-radius: 0.375rem;
+    background: #fff;
+    text-align: center;
+    transform: translate(-50%, -50%);
+}
+.ona .ona-card strong {
+    font-weight: 500;
+}
+.ona .ona-card p {
+    margin: 0.25rem 0 0.625rem;
+}
+.ona .ona-card[data-ona-state="calculating"] {
+    top: 1rem;
+    width: auto;
+    padding: 0.375rem 0.75rem;
+    transform: translate(-50%, 0);
+}
+.ona .ona-turning {
+    display: inline-block;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-right: 0.375rem;
+    border: 2px solid var(--ona-field);
+    border-top-color: var(--ona-button);
+    border-radius: 50%;
+    vertical-align: -0.125rem;
+    animation: ona-turn 1s linear infinite;
+}
+@keyframes ona-turn {
+    to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ona .ona-turning { animation: none; }
+}
+
+/* A phone: a column. The choices are above the drawing, and the rest below */
+@media (max-width: 767.98px) {
+    .ona.ona-network {
+        --ona-wide: ;
+        height: auto;
+        min-height: 0;
+    }
+    .ona .ona-body {
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        border: 0;
+        overflow: visible;
+    }
+    .ona .ona-choices {
+        order: 1;
+        align-self: stretch;
+    }
+    .ona .ona-drawing {
+        position: relative;
+        inset: auto;
+        order: 2;
+        flex: none;
+        height: max(20rem, 58dvh);
+        border: 1px solid var(--ona-line);
+        border-radius: 0.25rem;
+        overflow: hidden;
+    }
+    .ona .ona-chosen {
+        order: 3;
+        align-self: stretch;
+        max-height: none;
+    }
+    .ona .ona-legend {
+        order: 4;
+        align-self: stretch;
+    }
+    .ona .ona-chosen:not(:has(*)) {
+        display: none;
+    }
+    /* One row, which scrolls */
+    .ona .ona-measures {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+    .ona .ona-measures .ona-button {
+        flex: none;
+    }
+}

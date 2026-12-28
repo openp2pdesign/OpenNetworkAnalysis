@@ -1,0 +1,4 @@
+<!-- The view "Our network" -->
+<template name="OnaOurNetwork">
+    {{#each project in projects}}{{> OnaNetwork source=(sourceOf project._id) look=look}}{{/each}}
+</template>

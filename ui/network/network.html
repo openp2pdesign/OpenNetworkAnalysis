@@ -1,0 +1,130 @@
+<!-- A network: its choices, its drawing, who or what is chosen in it, its legend. Used with a source and a look (network.js) -->
+<template name="OnaNetwork">
+    <div class="ona ona-network" data-phase="{{phase}}" data-network="{{network}}">
+        <div class="ona-top">
+            <div class="ona-buttons" role="group" aria-label="{{_ 'ona_edges_shown'}}">
+                {{#each choice in networks}}
+                <button type="button" class="ona-button" data-ona-network="{{choice.id}}" aria-pressed="{{pressed choice.id network}}" disabled={{notReady}}>{{_ choice.label}}</button>
+                {{/each}}
+            </div>
+            <div class="ona-buttons ona-zoom" role="group" aria-label="{{_ 'ona_zoom'}}">
+                <button type="button" class="ona-button" data-ona-zoom="out" aria-label="{{_ 'ona_zoom_out'}}" title="{{_ 'ona_zoom_out'}}" disabled={{notReady}}><i class="fa fa-minus" aria-hidden="true"></i></button>
+                <button type="button" class="ona-button" data-ona-zoom="in" aria-label="{{_ 'ona_zoom_in'}}" title="{{_ 'ona_zoom_in'}}" disabled={{notReady}}><i class="fa fa-plus" aria-hidden="true"></i></button>
+                <button type="button" class="ona-button" data-ona-zoom="fit" disabled={{notReady}}>{{_ "ona_fit"}}</button>
+            </div>
+        </div>
+        {{#if old}}<p class="ona-old" role="status"><i class="fa fa-clock-o" aria-hidden="true"></i> {{_ "ona_old" date=old}}</p>{{/if}}
+        <div class="ona-body">
+            <div class="ona-drawing"></div>
+            {{#if card}}
+            <div class="ona-card" role="{{card.role}}" data-ona-state="{{card.state}}">
+                {{#if card.busy}}<span class="ona-turning" aria-hidden="true"></span>{{/if}}
+                <strong>{{_ card.title}}</strong>
+                {{#if card.text}}<p>{{_ card.text}}</p>{{/if}}
+                {{#if card.again}}<button type="button" class="ona-button ona-strong" data-ona-again>{{_ "ona_again"}}</button>{{/if}}
+            </div>
+            {{/if}}
+            {{#if ready}}
+            <details class="ona-panel ona-choices" open={{choicesOpen}}>
+                <summary>{{_ "ona_choices"}}</summary>
+                {{#if measured}}
+                <div class="ona-choice">
+                    <h3 class="ona-heading">{{_ "ona_size_colour"}}</h3>
+                    <div class="ona-buttons ona-measures" role="group" aria-label="{{_ 'ona_size_colour'}}">
+                        {{#each choice in measures}}
+                        <button type="button" class="ona-button" data-ona-measure="{{choice.id}}" aria-pressed="{{pressed choice.id measure}}">{{_ choice.label}}</button>
+                        {{/each}}
+                    </div>
+                    <p class="ona-sentence" data-ona-sentence>{{_ sentence}}</p>
+                    <label class="ona-check"><input type="checkbox" data-ona-communities checked={{communities}}> <span>{{_ "ona_communities"}}</span></label>
+                    {{#if communities}}
+                    <p>{{_ "ona_communities_text"}} {{_ "ona_communities_size"}}</p>
+                    <label class="ona-range"><span>{{_ "ona_resolution"}}: <output>{{resolutionText}}</output></span>
+                        <input type="range" min="0.5" max="2" step="0.1" value="{{resolution}}" data-ona-resolution></label>
+                    <p class="ona-less">{{_ "ona_resolution_text"}}</p>
+                    {{/if}}
+                </div>
+                {{else}}
+                <p class="ona-sentence" data-ona-sentence>{{_ "ona_all_edges_why"}}</p>
+                {{/if}}
+                <p class="ona-always">{{_ "ona_always"}}</p>
+            </details>
+            <section class="ona-panel ona-chosen" aria-live="polite" aria-label="{{_ 'ona_chosen'}}">
+                {{#if person}}{{> OnaPerson person}}{{/if}}
+                {{#if line}}{{> OnaLine line}}{{/if}}
+            </section>
+            <details class="ona-panel ona-legend" open>
+                <summary>{{_ "ona_legend"}}</summary>
+                {{> OnaLegend legend}}
+            </details>
+            {{/if}}
+        </div>
+        {{#if made}}<p class="ona-made">{{_ "ona_calculated" date=made.date version=made.version}} <a href="{{made.address}}" target="_blank" rel="noopener">DOI {{made.doi}}</a></p>{{/if}}
+    </div>
+</template>
+
+<template name="OnaPerson">
+    <button type="button" class="ona-close" data-ona-close aria-label="{{_ 'ona_close'}}" title="{{_ 'ona_close'}}"><i class="fa fa-times" aria-hidden="true"></i></button>
+    <span class="ona-kind">{{_ "ona_person"}}</span>
+    <h3 class="ona-name">{{name}}</h3>
+    {{#if hasEdges}}
+    <dl class="ona-numbers">
+        {{#each number in numbers}}
+        <div><dt>{{number.label}}</dt><dd data-ona-number="{{number.id}}">{{number.value}}</dd></div>
+        {{/each}}
+    </dl>
+    {{#if otherPart}}<p class="ona-less">{{_ "ona_other_part"}}</p>{{/if}}
+    <p>{{period}}</p>
+    <h4 class="ona-heading">{{_ "ona_linked_to"}}</h4>
+    <ul class="ona-list">
+        {{#each linked}}
+        <li><button type="button" class="ona-row" data-ona-line="{{id}}"><strong>{{name}}</strong><span>{{text}}</span></button></li>
+        {{/each}}
+    </ul>
+    {{else}}
+    <p>{{_ "ona_no_edges"}}. {{_ "ona_no_edges_text"}}</p>
+    {{/if}}
+</template>
+
+<template name="OnaLine">
+    <button type="button" class="ona-close" data-ona-close aria-label="{{_ 'ona_close'}}" title="{{_ 'ona_close'}}"><i class="fa fa-times" aria-hidden="true"></i></button>
+    <span class="ona-kind">{{_ kind}}</span>
+    <h3 class="ona-name">{{title}}</h3>
+    <ul class="ona-list ona-people">
+        {{#each people}}<li><button type="button" class="ona-row" data-ona-person="{{id}}">{{name}}</button></li>{{/each}}
+    </ul>
+    {{#each sentence in sentences}}<p>{{sentence}}</p>{{/each}}
+    <h4 class="ona-heading">{{_ "ona_when"}}</h4>
+    <ul class="ona-list ona-dates">
+        {{#each dates}}<li><time datetime="{{date}}">{{day}}</time> <span>{{text}}</span></li>{{/each}}
+    </ul>
+    {{#if other}}
+    <h4 class="ona-heading">{{_ "ona_also_between"}}</h4>
+    <ul class="ona-list"><li><button type="button" class="ona-row" data-ona-line="{{other.id}}"><strong>{{_ other.kind}}</strong><span>{{other.weight}}</span></button></li></ul>
+    {{/if}}
+</template>
+
+<template name="OnaLegend">
+    {{#if measured}}
+    <p>{{title}}</p>
+    <ul class="ona-circles">
+        {{#each circles}}<li><span class="ona-circle" style="width:{{size}}px;height:{{size}}px;background:{{colour}};border-color:{{outline}}"></span>{{value}}</li>{{/each}}
+    </ul>
+    {{/if}}
+    {{#if communities}}
+    <p>{{_ "ona_legend_communities"}}</p>
+    <ul class="ona-circles">
+        {{#each communities}}<li><span class="ona-circle ona-numbered" style="background:{{colour}};border-color:{{outline}}">{{number}}</span></li>{{/each}}
+    </ul>
+    {{/if}}
+    {{#if withoutEdges}}<p class="ona-key"><span class="ona-circle" style="width:11px;height:11px;background:{{withoutEdges.colour}};border-color:{{withoutEdges.outline}}"></span> {{_ "ona_no_edges"}}</p>{{/if}}
+    {{#each lines}}<p class="ona-key"><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="{{end}}" y2="5" stroke="{{colour}}" stroke-width="2.5" stroke-dasharray="{{dash}}"></line>{{#if arrow}}<path d="M24 0 34 5 24 10z" fill="{{colour}}"></path>{{/if}}</svg> {{_ text}}</p>{{/each}}
+    {{#if weights}}
+    <p>{{_ "ona_legend_weight"}}</p>
+    <ul class="ona-circles">
+        {{#each weights}}<li><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" stroke="#64748b" stroke-width="{{width}}"></line></svg>{{weight}}</li>{{/each}}
+    </ul>
+    {{/if}}
+    {{#if parts}}<p class="ona-note" data-ona-parts>{{_ "ona_parts"}}</p>{{/if}}
+    <p class="ona-less">{{period}}</p>
+</template>

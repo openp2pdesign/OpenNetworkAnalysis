@@ -1,0 +1,14 @@
+{
+  "name": "opennetworkanalysis",
+  "version": "0.1.0",
+  "description": "The npm packages of OpenNetworkAnalysis, a product of OpenMetaPlatform. They are installed in the platform's product slot.",
+  "license": "AGPL-3.0",
+  "private": true,
+  "dependencies": {
+    "@sigma/node-border": "4.0.1",
+    "graphology": "0.26.0",
+    "graphology-layout-forceatlas2": "0.10.1",
+    "graphology-types": "0.24.8",
+    "sigma": "4.1.4"
+  }
+}
