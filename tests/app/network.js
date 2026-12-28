@@ -1,6 +1,6 @@
 // The view "Our network": the numbers on the screen, what each choice asks for, every state, the drawing at 1440, 820 and
 // 390px, and what is left after closing. PASS/FAIL per case, ends with ALL PASS.
-// Usage: (platform) tests/run network.js [out.json]   About a minute. ONLY=numbers,widths runs only these parts.
+// Usage: (platform) tests/run network.js [out.json]   One or two minutes. ONLY=numbers,widths runs only these parts.
 // The app must run with ANALYSIS_URL=http://127.0.0.1:8099, as for the platform's networks.js (another address: the same
 // ANALYSIS_URL here). There this script puts a door to the real analysis service, ANALYSIS_REAL_URL (default
 // http://127.0.0.1:8000): it can close it, slow it down or answer with an error, so the app meets real problems.
@@ -48,7 +48,7 @@ const inDrawing = (p, code, arg) => p.evaluate(([code, arg]) => {
 const asked = p => p.evaluate(() => window.zq.asked.splice(0));
 const state = p => p.$eval('.ona-card', e => e.dataset.onaState).catch(() => null);
 // (after a moment: the page changes a little after the click)
-const settled = async p => { await wait(80); await p.waitForFunction(() => !!document.querySelector('.ona-choices') && !document.querySelector('.ona-card'), null, { timeout: 20000 }); };
+const settled = async p => { await wait(80); await p.waitForFunction(() => !!document.querySelector('.ona-choices') && !document.querySelector('.ona-card'), null, { timeout: 45000 }); };
 const number = (p, id) => p.$eval('[data-ona-number="' + id + '"]', e => e.textContent.trim()).catch(() => null);
 const MEASURES = { discussions: ['degree', 'in_degree', 'out_degree', 'betweenness', 'eigenvector', 'pagerank', 'closeness'], changes: ['degree', 'betweenness', 'eigenvector', 'pagerank', 'closeness'] };
 // How a number should be written, said here again
@@ -124,8 +124,8 @@ const written = (measure, v) => v === null ? '–' : /degree/.test(measure) ? St
     await p.click('.ona-chosen [data-ona-line]'); await p.waitForSelector('.ona-dates');
     const dates = own.edges.filter(e => e.network === network && [a, z].includes(e.source) && [a, z].includes(e.target)).map(e => e.date).sort().reverse();
     check('a line: every edge with its date', JSON.stringify(await p.$$eval('.ona-dates time', e => e.map(x => x.getAttribute('datetime')))) === JSON.stringify(dates), dates.length);
-    await p.click('[data-ona-close]'); await p.mouse.click(on.x, on.y); await wait(300);
-    check('a click on a line of the drawing chooses a line', !!await p.$('.ona-dates'));
+    await p.click('[data-ona-close]'); await wait(320); await p.mouse.click(on.x, on.y); await wait(300);
+    check('a click on a line of the drawing chooses a line', !!await p.$('.ona-dates'), await p.evaluate(q => ({ ...q, under: document.elementFromPoint(q.x, q.y).className, chosen: document.querySelector('.ona-chosen').textContent.replace(/\s+/g, ' ').slice(0, 60) }), on));
     await p.context().close();
   };
 
@@ -151,7 +151,7 @@ const written = (measure, v) => v === null ? '–' : /degree/.test(measure) ? St
     modes.set(pid, 'off'); await more(); await p.waitForSelector('[data-ona-state=not-there]'); modes.delete(pid); await p.click('[data-ona-again]'); await settled(p);
     check('Try again, with the service back', !!await number(p, 'community') || !await state(p));
     // More than 30 questions in a minute
-    await p.evaluate(async pid => { for (let i = 0; i < 31; i++) await Meteor.callAsync('projectNetwork', pid, { measures: ['degree'], edges: false }).catch(() => {}); }, pid);
+    await p.evaluate(async pid => { await Promise.all(Array.from({ length: 31 }, () => Meteor.callAsync('projectNetwork', pid, { measures: ['degree'], edges: false }).catch(() => {}))); }, pid);
     await more(); await p.waitForSelector('[data-ona-state=too-many-requests]', { timeout: 8000 }).catch(() => {});
     check('too many requests', await state(p) === 'too-many-requests', await state(p));
     await p.context().close();
@@ -183,7 +183,7 @@ const written = (measure, v) => v === null ? '–' : /degree/.test(measure) ? St
   // The three widths: the same places, the names, no page wider than the screen
   const widths = async () => {
     const places = {};
-    await Promise.all([[1440, 900, 'elif', 23], [820, 1180, 'farid', 22], [390, 844, 'greta', 15]].map(async ([width, height, who, least]) => {
+    for (const [width, height, who, least] of [[1440, 900, 'elif', 23], [820, 1180, 'farid', 22], [390, 844, 'greta', 15]]) {
       const p = await page(who, { width, height }); await open(p); await settled(p); await wait(500); await shot(p, width + '-all');
       const read = () => inDrawing(p, 'arg.map(id => { const q = d.pointAt(d.pixelOfPerson(id)); return [Math.round(q.x), Math.round(q.y)]; })', ids);
       const start = JSON.stringify(await read()), written = await inDrawing(p, 'd.names().length'); places[width] = start;
@@ -196,7 +196,7 @@ const written = (measure, v) => v === null ? '–' : /degree/.test(measure) ? St
       if (width < 1000) await p.touchscreen.tap(q.x, q.y); else await p.mouse.click(q.x, q.y);
       await wait(700); await shot(p, width + '-person'); check(width + ': choosing a person', (await p.textContent('.ona-name').catch(() => '')) === 'mira' + t);
       await show(p, '[data-ona-network=changes]'); await wait(300); await shot(p, width + '-changes'); await p.context().close();
-    }));
+    }
     check('the same places at every width and for everybody', new Set(Object.values(places)).size === 1);
   };
   const hands = async () => {
@@ -224,8 +224,8 @@ const written = (measure, v) => v === null ? '–' : /degree/.test(measure) ? St
 
   const parts = { numbers, states, changes, cannot, widths, hands, leaves }, only = process.env.ONLY ? process.env.ONLY.split(',') : Object.keys(parts);
   const run = name => parts[name]().catch(e => check(name + ': the part ended', false, String(e && e.stack).slice(0, 600)));
-  // Three at a time: each has its own person, and drawings need the processor
-  const rows = [['numbers', 'cannot'], ['states', 'leaves'], ['changes', 'hands', 'widths']];
+  // Two at a time: each has its own person, and the drawings need the processor
+  const rows = [['numbers', 'cannot', 'leaves'], ['states', 'changes', 'hands', 'widths']];
   await Promise.all(rows.map(async row => { for (const name of row) if (only.includes(name)) await run(name); }));
   check('no errors in the pages', !pageErrors.length, pageErrors.slice(0, 5));
   await b.close(); await client.close(); server.close(); server.closeAllConnections();

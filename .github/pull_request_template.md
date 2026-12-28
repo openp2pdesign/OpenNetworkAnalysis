@@ -6,4 +6,4 @@
 - [ ] The app runs; the changed views and actions tried as owner, invited user and a user not invited
 - [ ] No platform file changed; no new npm dependency (or: which one, and why)
 - [ ] No `.env`, key, password or participants' data
-- [ ] `CHECKLIST.md` items still hold (see it before a release)
+- [ ] `tests/run network.js` passes; the drawing seen at 1440, 820 and 390px

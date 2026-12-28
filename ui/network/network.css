@@ -89,7 +89,7 @@
     display: grid;
     flex: 1;
     grid-template-columns: 15.5rem minmax(0, 1fr);
-    grid-template-rows: fit-content(62%) minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, auto) minmax(0, 1fr) minmax(0, auto);
     gap: 0.5rem;
     min-height: 0;
     padding: 0.5rem;
@@ -335,11 +335,16 @@
 .ona .ona-card p {
     margin: 0.25rem 0 0.625rem;
 }
+/* While there is a drawing: at the top of it, beside the panels */
+.ona[data-phase="ready"] .ona-card {
+    top: 3.25rem;
+    left: calc(50% + 8rem);
+    max-width: calc(100% - 18rem);
+    transform: translate(-50%, 0);
+}
 .ona .ona-card[data-ona-state="calculating"] {
-    top: 1rem;
     width: auto;
     padding: 0.375rem 0.75rem;
-    transform: translate(-50%, 0);
 }
 .ona .ona-turning {
     display: inline-block;
@@ -372,6 +377,17 @@
         padding: 0;
         border: 0;
         overflow: visible;
+    }
+    /* Below the buttons and the choices, whatever their height: it stays in
+       sight while the page scrolls */
+    .ona[data-phase="ready"] .ona-card {
+        position: sticky;
+        order: 2;
+        top: 0.5rem;
+        left: auto;
+        align-self: center;
+        max-width: 100%;
+        transform: none;
     }
     .ona .ona-choices {
         order: 1;
