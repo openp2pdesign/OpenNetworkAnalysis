@@ -1,0 +1,7 @@
+.tpl-notes-hint { font-style: italic; }
+/* The whole note is the button: a click anywhere on it selects it */
+.tpl-note { position: relative; overflow-wrap: anywhere; }
+.tpl-note:hover { background: var(--color-base-200); }
+.tpl-note:has([aria-current]) { border-color: var(--color-base-content); background: var(--color-base-200); }
+.tpl-note-title { cursor: pointer; }
+.tpl-note-title::after { content: ""; position: absolute; inset: 0; }
