@@ -54,7 +54,7 @@ function story(names) {
       const length = group.people.length === 2 ? 4 : 5 + Math.floor(next() * 7);
       for (let i = 0; i < length; i++) {
         let who = writer(); if (who === last) who = pick(group.people);
-        const mentioned = next() < 0.35 ? pick(group.people) : null;
+        const mentioned = next() < 0.6 ? pick(group.people) : null;
         messages.push({ room: group.room, who, at, body: (mentioned && mentioned !== who ? '@' + username(mentioned) + ' ' : '') + pick(TEXTS) });
         last = who; at += 0.02 + next() * 0.6;
       }
@@ -135,6 +135,9 @@ async function fill(db, { suffix = '', title = 'The open workshop', empty = fals
     await db.collection('projects').updateOne({ _id: pid }, { $set: { users, versionsCount: before + changes.length, discussions: discussions.map(d => ({ attachedTo: d.attachedTo, discussion: d._id })) } });
     // One more real change, by the owner: the platform counts everything again for the Overview
     await owner.call('updateProjectFields', pid, { release: { from: '0.1', to: '0.2' } });
+    // Changes of the last minute are not in the list of actions: a little earlier, so that the network is the same from
+    // the start
+    await db.collection('projectVersions').updateOne({ projectId: pid, number: before + changes.length + 1 }, { $set: { updatedAt: new Date(Date.now() - 5 * 60 * 1000) } });
   }
   people.forEach(c => c.close());
   return { pid, names, ids };

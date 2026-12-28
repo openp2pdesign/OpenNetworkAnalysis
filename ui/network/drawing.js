@@ -58,7 +58,6 @@ export function createDrawing(root, { people, lines, placed, look, words, font, 
         return !shown.chosen ? colours.normal : isChosenLine(line) ? colours.chosen : colours.other;
     };
     const isOther = id => !!near && !near.has(id);
-    const isChosenPerson = id => !!shown.chosen && shown.chosen.person === id;
     const small = Math.max(0.5, unit);
     // sigma makes the sizes smaller with the root of the zoom
     const onScreen = size => size * scale * Math.sqrt(whole.ratio);
@@ -76,16 +75,16 @@ export function createDrawing(root, { people, lines, placed, look, words, font, 
     const sigma = new Sigma(graph, stage, {
         primitives: {
             nodes: {
-                variables: { outline: { type: 'color', default: look.people.outline }, outlineWidth: { type: 'number', default: look.people.outlineWidth } },
+                variables: { outline: { type: 'color', default: look.people.outline } },
                 layers: [layerBorder({ borders: [
-                    { size: { attribute: 'outlineWidth', defaultValue: look.people.outlineWidth }, mode: 'pixels', color: { attribute: 'outline' } },
+                    { size: look.people.outlineWidth, mode: 'pixels', color: { attribute: 'outline' } },
                     { fill: true, size: 0, color: { attribute: 'color' } }
                 ] })]
             },
             edges: {
                 variables: { between: { type: 'color', default: TRANSPARENT } },
                 paths: [path],
-                extremities: [extremityArrow({ lengthRatio: 4, widthRatio: 3.4 })],
+                extremities: [extremityArrow({ lengthRatio: 4.5, widthRatio: 3.8 })],
                 // What is between two dashes: nothing, or the colour of the
                 // line, which makes it continuous
                 layers: [layerDashed({ dashSize: { value: look.lines.dash, mode: 'pixels' }, gapSize: { value: look.lines.space, mode: 'pixels' }, gapColor: { attribute: 'between' } })]
@@ -98,7 +97,6 @@ export function createDrawing(root, { people, lines, placed, look, words, font, 
                 size: person => sizeOfPerson(person.id),
                 color: person => (isOther(person.id) ? look.people.other : lookOf(person.id).colour),
                 outline: person => (isOther(person.id) ? look.people.otherOutline : look.people.outline),
-                outlineWidth: person => (isChosenPerson(person.id) ? look.people.chosenOutlineWidth : look.people.outlineWidth),
                 labelVisibility: 'hidden',
                 cursor: 'pointer'
             },
@@ -232,6 +230,17 @@ export function createDrawing(root, { people, lines, placed, look, words, font, 
             underPen.lineCap = 'round';
             underPen.lineWidth = 1.5;
             underPen.strokeStyle = look.ring;
+            underPen.stroke();
+        }
+        // A second circle around the person chosen
+        const { chosen } = shown;
+        if (chosen && chosen.person) {
+            const pixel = pixelOf(places.get(chosen.person));
+            underPen.beginPath();
+            underPen.arc(pixel.x, pixel.y, Math.max(2, lookOf(chosen.person).size * unit * scale) * zoom + 4, 0, 2 * Math.PI);
+            underPen.setLineDash([]);
+            underPen.lineWidth = 2;
+            underPen.strokeStyle = look.people.outline;
             underPen.stroke();
         }
         // The names

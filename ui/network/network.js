@@ -2,7 +2,7 @@
 //
 //   {{> OnaNetwork source=source look=look}}
 //
-// source(options) returns a promise of an answer as the one of projectNetwork
+// source.ask(options) returns a promise of an answer as the one of projectNetwork
 // (docs/platform/NETWORKS.md): people, edges, measures, actionsSign,
 // calculatedAt, old, made_with, cite. The options are the same too: networks,
 // measures, resolution, edges. It fails with the same errors.
@@ -12,7 +12,9 @@
 // different data and choices. The numbers all come from the source: nothing is
 // calculated here but the places (place.js), the sums of the edges of two
 // people, sizes and colours.
+import { Blaze } from 'meteor/blaze';
 import { Template } from 'meteor/templating';
+import { Tracker } from 'meteor/tracker';
 import { ReactiveVar } from 'meteor/reactive-var';
 import { i18n } from '/imports/platform/api.js';
 import { linesOf, isIn, periodOf, aboutPerson, otherOf, writeNumber, isWhole } from './data.js';
@@ -49,7 +51,10 @@ const PROBLEMS = {
 };
 const problemOf = function(error) {
     const name = error.error === 'no-network' ? (error.details || {}).why : error.error;
-    return Object.prototype.hasOwnProperty.call(PROBLEMS, name) ? name : 'unknown';
+    if (Object.prototype.hasOwnProperty.call(PROBLEMS, name)) return name;
+    // A mistake of this code, or of a library: for who looks for it
+    console.error(error);
+    return 'unknown';
 };
 const problem = name => Object.assign(new Error(name), { error: name });
 
@@ -80,10 +85,12 @@ Template.OnaNetwork.onCreated(function() {
     instance.measure = new ReactiveVar('degree');
     instance.communities = new ReactiveVar(false);
     instance.resolution = new ReactiveVar(1);
+    // The number beside the slider, also while it moves
+    instance.resolutionShown = new ReactiveVar(1);
     instance.chosen = new ReactiveVar(null);
     instance.choicesOpen = new ReactiveVar(true);
     // { people, names, lines, sign }: the network, without its numbers
-    instance.data = new ReactiveVar(null);
+    instance.people = new ReactiveVar(null);
     // What is on the screen: { values, highest, communities, parts, answer }
     instance.numbers = new ReactiveVar(null);
     instance.stopping = new AbortController();
@@ -122,7 +129,7 @@ Template.OnaNetwork.onCreated(function() {
         instance.drawing = null;
         const chosen = instance.chosen.get();
         if (chosen && !(chosen.person ? names.has(chosen.person) : lines.some(({ id }) => id === chosen.line))) instance.chosen.set(null);
-        instance.data.set(data);
+        instance.people.set(data);
         if (placed) {
             const element = instance.find('.ona-drawing');
             instance.drawing = createDrawing(element, {
@@ -144,7 +151,7 @@ Template.OnaNetwork.onCreated(function() {
             const library = Promise.all([import('./place.js'), import('./drawing.js')]).then(([place, drawing]) => {
                 instance.library = { placePeople: place.placePeople, createDrawing: drawing.createDrawing };
             }, () => { throw problem('cannot-load'); });
-            const [answer] = await Promise.all([source({ networks: BOTH, measures: ['degree'], edges: true }), library]);
+            const [answer] = await Promise.all([source.ask({ networks: BOTH, measures: ['degree'], edges: true }), library]);
             if (instance.stopping.signal.aborted || mine !== turn) return;
             kept = new Map();
             keep(answer, 1);
@@ -168,13 +175,13 @@ Template.OnaNetwork.onCreated(function() {
             if (missing.length) {
                 instance.waiting.set('calculating');
                 const more = missing.includes('community') ? { resolution } : {};
-                let answer = await source(Object.assign({ networks: [network], measures: missing, edges: false }, more));
+                let answer = await source.ask(Object.assign({ networks: [network], measures: missing, edges: false }, more));
                 if (instance.stopping.signal.aborted || mine !== turn) return;
-                if (signOf(answer) !== instance.data.get().sign) {
+                if (signOf(answer) !== instance.people.get().sign) {
                     // The project has changed: the edges again, with all the
                     // numbers in the same answer, so that they agree
                     const measures = Array.from(new Set(['degree'].concat(needed(now))));
-                    answer = await source(Object.assign({ networks: BOTH, measures, edges: true }, communities ? { resolution } : {}));
+                    answer = await source.ask(Object.assign({ networks: BOTH, measures, edges: true }, communities ? { resolution } : {}));
                     if (instance.stopping.signal.aborted || mine !== turn) return;
                     kept = new Map();
                     keep(answer, resolution);
@@ -208,13 +215,14 @@ Template.OnaNetwork.onCreated(function() {
         instance.chosen.set(chosen);
         if (!chosen) return;
         // On a computer who is chosen is over the drawing, under the choices:
-        // they make room. On a phone it is below the drawing
+        // they make room. On a phone it is below the drawing:
+        // its name and first numbers come in sight, and the drawing stays there
         if (instance.isWide()) instance.choicesOpen.set(false);
-        else Tracker.afterFlush(() => { if (!instance.view.isDestroyed) instance.find('.ona-chosen').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+        else Tracker.afterFlush(() => { if (!instance.view.isDestroyed && instance.find('.ona-chosen .ona-name')) instance.find('.ona-chosen .ona-name').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
     };
     // How everybody looks now: the same for the drawing and for the legend
     instance.looks = function() {
-        const { people, lines } = instance.data.get();
+        const { people, lines } = instance.people.get();
         const network = instance.network.get();
         const numbers = instance.numbers.get();
         const linked = new Set(lines.filter(line => isIn(line, network)).flatMap(({ source: a, target: b }) => [a, b]));
@@ -227,7 +235,7 @@ Template.OnaNetwork.onRendered(function() {
     const instance = this;
     instance.leaveRoom = function() {
         const panel = !instance.view.isDestroyed && instance.drawing && instance.find('.ona-choices');
-        if (panel) instance.drawing.setRoom({ left: instance.isWide() ? panel.offsetLeft + panel.offsetWidth : 0, top: 0, right: 0, bottom: 0 });
+        if (panel) instance.drawing.setRoom({ left: instance.isWide() ? panel.offsetLeft + panel.offsetWidth : 0, top: instance.isWide() ? 0 : 52, right: 0, bottom: 0 });
     };
     instance.start();
     instance.autorun(function() {
@@ -249,8 +257,15 @@ Template.OnaNetwork.onDestroyed(function() {
     this.drawing = null;
 });
 
+// For the tests, and for what will be put over the drawing later: the drawing
+// of the network that an element is in, or null
+export function drawingOf(element) {
+    const view = Blaze.getView(element, 'Template.OnaNetwork');
+    return view ? view.templateInstance().drawing : null;
+}
+
 const here = () => Template.instance();
-const nameOf = (instance, id) => instance.data.get().names.get(id);
+const nameOf = (instance, id) => instance.people.get().names.get(id);
 const KIND = { discussions: 'ona_discussions', changes: 'ona_changes' };
 
 Template.OnaNetwork.helpers({
@@ -266,7 +281,7 @@ Template.OnaNetwork.helpers({
     sentence: () => 'ona_' + here().measure.get() + '_' + here().network.get(),
     communities: () => here().communities.get(),
     resolution: () => Tracker.nonreactive(() => here().resolution.get()),
-    resolutionText: () => here().resolution.get().toFixed(1),
+    resolutionText: () => here().resolutionShown.get().toFixed(1),
     choicesOpen: () => (here().choicesOpen.get() ? 'open' : null),
     // What is written over the drawing
     card: function() {
@@ -297,7 +312,7 @@ Template.OnaNetwork.helpers({
         if (!chosen || !chosen.person) return null;
         const network = instance.network.get();
         const numbers = instance.numbers.get() || {};
-        const about = aboutPerson(instance.data.get().lines, chosen.person, network);
+        const about = aboutPerson(instance.people.get().lines, chosen.person, network);
         const rows = [];
         if (network !== 'all' && numbers.network === network && numbers.values) {
             rows.push({ id: numbers.measure, label: t(MEASURES.find(({ id }) => id === numbers.measure).label), value: writeNumber(numbers.measure, numbers.values[chosen.person]) });
@@ -317,7 +332,7 @@ Template.OnaNetwork.helpers({
     line: function() {
         const instance = here();
         const chosen = instance.chosen.get();
-        const { lines } = instance.data.get() || {};
+        const { lines } = instance.people.get() || {};
         const line = chosen && chosen.line && lines.find(({ id }) => id === chosen.line);
         if (!line) return null;
         const [a, b] = [line.source, line.target].map(id => nameOf(instance, id));
@@ -341,7 +356,7 @@ Template.OnaNetwork.helpers({
         const { look } = instance;
         const network = instance.network.get();
         const numbers = instance.numbers.get() || {};
-        const { people, lines } = instance.data.get();
+        const { people, lines } = instance.people.get();
         const { linked } = instance.looks();
         const own = lines.filter(line => isIn(line, network));
         const measured = network !== 'all' && numbers.network === network && !!numbers.values;
@@ -378,7 +393,7 @@ const change = function(instance, variable, value) {
     variable.set(value);
     // A person stays chosen; a line only while its network is shown
     const { line } = instance.chosen.get() || {};
-    if (line && !instance.data.get().lines.some(each => each.id === line && isIn(each, instance.network.get()))) instance.chosen.set(null);
+    if (line && !instance.people.get().lines.some(each => each.id === line && isIn(each, instance.network.get()))) instance.chosen.set(null);
     instance.update();
 };
 
@@ -391,7 +406,7 @@ Template.OnaNetwork.events({
     'click [data-ona-measure]': (event, instance) => change(instance, instance.measure, event.currentTarget.dataset.onaMeasure),
     'change [data-ona-communities]': (event, instance) => change(instance, instance.communities, event.currentTarget.checked),
     // While it moves only the number is written; the service is asked at the end
-    'input [data-ona-resolution]': (event, instance) => { instance.$('.ona-range output').text(Number(event.currentTarget.value).toFixed(1)); },
+    'input [data-ona-resolution]': (event, instance) => instance.resolutionShown.set(Number(event.currentTarget.value)),
     'change [data-ona-resolution]': (event, instance) => change(instance, instance.resolution, Number(event.currentTarget.value)),
     'click [data-ona-zoom]': function(event, instance) {
         const { drawing } = instance;

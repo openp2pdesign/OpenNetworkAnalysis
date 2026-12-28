@@ -30,14 +30,14 @@ const boxes = function(size) {
             squares.get(key).push(box);
             return false;
         }),
-        isFree: box => !each(box, key => (squares.get(key) || []).some(other => other.id !== box.id && meets(other, box)))
+        isFree: box => !each(box, key => (squares.get(key) || []).some(other => (other.circleOf === undefined || other.circleOf !== box.nameOf) && meets(other, box)))
     };
 };
 
 export function chooseNames(people, { width, height, line }) {
     const inside = people.filter(p => p.x > -p.radius && p.x < width + p.radius && p.y > -p.radius && p.y < height + p.radius);
     const taken = boxes(80);
-    inside.forEach(p => taken.add({ id: p.id, left: p.x - p.radius, right: p.x + p.radius, top: p.y - p.radius, bottom: p.y + p.radius }));
+    inside.forEach(p => taken.add({ circleOf: p.id, left: p.x - p.radius, right: p.x + p.radius, top: p.y - p.radius, bottom: p.y + p.radius }));
     const names = [];
     inside.forEach(function(p) {
         if (!p.text) return;
@@ -46,7 +46,7 @@ export function chooseNames(people, { width, height, line }) {
         const beside = p.radius + half + 4;
         const slant = p.radius * 0.75;
         const places = [[0, below], [0, -below], [beside, 0], [-beside, 0], [slant + half, slant + line / 2], [-slant - half, slant + line / 2], [slant + half, -slant - line / 2], [-slant - half, -slant - line / 2]];
-        const boxAt = ([dx, dy]) => ({ id: null, left: p.x + dx - half, right: p.x + dx + half, top: p.y + dy - line / 2, bottom: p.y + dy + line / 2 });
+        const boxAt = ([dx, dy]) => ({ nameOf: p.id, left: p.x + dx - half, right: p.x + dx + half, top: p.y + dy - line / 2, bottom: p.y + dy + line / 2 });
         const isInside = box => box.left >= 0 && box.right <= width && box.top >= 0 && box.bottom <= height;
         const place = places.find(function(each) {
             const box = boxAt(each);

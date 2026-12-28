@@ -11,6 +11,6 @@ Template.OnaOurNetwork.helpers({
         const id = currentProjectId();
         return id ? [{ _id: id }] : [];
     },
-    sourceOf: id => options => Meteor.callAsync('projectNetwork', id, options),
+    sourceOf: id => ({ ask: options => Meteor.callAsync('projectNetwork', id, options) }),
     look: () => ourNetworkLook
 });

@@ -90,9 +90,11 @@ const inWorker = ({ nodes, edges, settings }, signal) => new Promise(function(re
 });
 
 // Moves apart the circles that are nearer than least: a little at a time, in a
-// fixed order. A grid of squares as large as least finds who is near.
+// fixed order. A grid of squares as large as least finds who is near. When
+// there is no room for all, everything becomes a little larger.
 const moveApart = function(points, least) {
-    for (let round = 0; round < 400; round++) {
+    for (let round = 1; round <= 2000; round++) {
+        if (round % 40 === 0) points.forEach(function(point) { point.x *= 1.04; point.y *= 1.04; });
         const squares = new Map();
         points.forEach(function(point, i) {
             const key = Math.floor(point.x / least) + ' ' + Math.floor(point.y / least);
@@ -124,6 +126,45 @@ const moveApart = function(points, least) {
         });
         if (!moved) return;
     }
+};
+
+// The separate parts of the network, each a list of places in the list of
+// people: the largest first
+const partsOf = function(ids, lines) {
+    const at = new Map(ids.map((id, i) => [id, i]));
+    const first = ids.map((id, i) => i);
+    const top = function(i) {
+        while (first[i] !== i) { first[i] = first[first[i]]; i = first[i]; }
+        return i;
+    };
+    lines.forEach(function(line) {
+        const [a, b] = [top(at.get(line.source)), top(at.get(line.target))];
+        first[Math.max(a, b)] = Math.min(a, b);
+    });
+    const parts = new Map();
+    ids.forEach(function(id, i) {
+        if (!parts.has(top(i))) parts.set(top(i), []);
+        parts.get(top(i)).push(i);
+    });
+    return Array.from(parts.values()).sort((a, b) => b.length - a.length || a[0] - b[0]);
+};
+// ForceAtlas2 leaves the separate parts far from each other. Each comes nearer
+// to the middle of the largest, until it is at this distance from the others
+const bringNearer = function(points, parts, distance) {
+    const [largest] = parts;
+    const middleOf = part => ['x', 'y'].map(axis => part.reduce((sum, i) => sum + points[i][axis], 0) / part.length);
+    const placed = largest.slice();
+    const [x, y] = middleOf(largest);
+    parts.slice(1).forEach(function(part) {
+        const [partX, partY] = middleOf(part);
+        const far = length(x - partX, y - partY) || 1;
+        const step = { x: (x - partX) / far * distance / 4, y: (y - partY) / far * distance / 4 };
+        const isNear = i => placed.some(j => length(points[i].x + step.x - points[j].x, points[i].y + step.y - points[j].y) < distance);
+        for (let n = Math.floor(far / (distance / 4)); n > 0 && !part.some(isNear); n--) {
+            part.forEach(function(i) { points[i].x += step.x; points[i].y += step.y; });
+        }
+        placed.push(...part);
+    });
 };
 
 // The ring: a closed line around all the points, everywhere at the same
@@ -175,12 +216,16 @@ export async function placePeople({ people, lines }, { largest, signal }) {
         // ForceAtlas2 has no unit: the drawing is made as large as its circles
         // need, with this part of it filled by circles of the largest size
         const filled = 0.11 + 0.14 * Math.min(1, ids.length / 500);
+        const parts = partsOf(ids, lines);
+        const [largestPart] = parts;
         const middle = { x: 0, y: 0 };
-        points.forEach(function(p) { middle.x += p.x / points.length; middle.y += p.y / points.length; });
-        const spread = Math.sqrt(points.reduce((sum, p) => sum + (p.x - middle.x) * (p.x - middle.x) + (p.y - middle.y) * (p.y - middle.y), 0) / points.length) || 1;
+        largestPart.forEach(function(i) { middle.x += points[i].x / largestPart.length; middle.y += points[i].y / largestPart.length; });
+        const spread = Math.sqrt(largestPart.reduce((sum, i) => sum + Math.pow(points[i].x - middle.x, 2) + Math.pow(points[i].y - middle.y, 2), 0) / largestPart.length) || 1;
         // In a full disc the spread is its radius divided by the root of 2
-        const scale = radius * Math.sqrt(ids.length / filled) / (spread * Math.SQRT2);
+        const scale = radius * Math.sqrt(largestPart.length / filled) / (spread * Math.SQRT2);
         points = points.map(p => ({ x: (p.x - middle.x) * scale, y: (p.y - middle.y) * scale }));
+        moveApart(points, least);
+        bringNearer(points, parts, least * 1.5);
         moveApart(points, least);
     }
     const places = new Map(ids.map((id, i) => [id, points[i]]));

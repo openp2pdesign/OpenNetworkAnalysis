@@ -9,8 +9,8 @@ export const ourNetworkLook = {
         discussions: { normal: '#9DBBD1', chosen: '#3B6F94', other: '#E6E8E8' },
         changes: { normal: '#6F93B0', chosen: '#234E70', other: '#DDE2E4' },
         // In pixels: a line of one, and how much it grows
-        thinnest: 0.9,
-        growth: 1.05,
+        thinnest: 1.3,
+        growth: 1.2,
         dash: 6,
         space: 5,
         // How much a line bends. The two networks bend on the two sides
@@ -24,8 +24,7 @@ export const ourNetworkLook = {
         // While somebody is chosen, the others
         other: '#EEF0F4',
         otherOutline: '#B9BDCB',
-        outlineWidth: 1,
-        chosenOutlineWidth: 3
+        outlineWidth: 1
     },
     // From the lowest value to the highest
     gradient: ['#FFFFCC', '#A1DAB4', '#41B6C4', '#2C7FB8', '#253494'],

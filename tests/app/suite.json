@@ -1,0 +1,9 @@
+{
+  "settings": {
+    "public": {},
+    "secret": {}
+  },
+  "scripts": [
+    { "run": "network.js", "timeout": 240 }
+  ]
+}

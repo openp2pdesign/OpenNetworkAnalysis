@@ -7,15 +7,17 @@
                 <button type="button" class="ona-button" data-ona-network="{{choice.id}}" aria-pressed="{{pressed choice.id network}}" disabled={{notReady}}>{{_ choice.label}}</button>
                 {{/each}}
             </div>
-            <div class="ona-buttons ona-zoom" role="group" aria-label="{{_ 'ona_zoom'}}">
-                <button type="button" class="ona-button" data-ona-zoom="out" aria-label="{{_ 'ona_zoom_out'}}" title="{{_ 'ona_zoom_out'}}" disabled={{notReady}}><i class="fa fa-minus" aria-hidden="true"></i></button>
-                <button type="button" class="ona-button" data-ona-zoom="in" aria-label="{{_ 'ona_zoom_in'}}" title="{{_ 'ona_zoom_in'}}" disabled={{notReady}}><i class="fa fa-plus" aria-hidden="true"></i></button>
-                <button type="button" class="ona-button" data-ona-zoom="fit" disabled={{notReady}}>{{_ "ona_fit"}}</button>
-            </div>
         </div>
         {{#if old}}<p class="ona-old" role="status"><i class="fa fa-clock-o" aria-hidden="true"></i> {{_ "ona_old" date=old}}</p>{{/if}}
         <div class="ona-body">
-            <div class="ona-drawing"></div>
+            <div class="ona-view">
+                <div class="ona-drawing"></div>
+                <div class="ona-buttons ona-zoom" role="group" aria-label="{{_ 'ona_zoom'}}">
+                    <button type="button" class="ona-button" data-ona-zoom="out" aria-label="{{_ 'ona_zoom_out'}}" title="{{_ 'ona_zoom_out'}}" disabled={{notReady}}><i class="fa fa-minus" aria-hidden="true"></i></button>
+                    <button type="button" class="ona-button" data-ona-zoom="in" aria-label="{{_ 'ona_zoom_in'}}" title="{{_ 'ona_zoom_in'}}" disabled={{notReady}}><i class="fa fa-plus" aria-hidden="true"></i></button>
+                    <button type="button" class="ona-button" data-ona-zoom="fit" disabled={{notReady}}>{{_ "ona_fit"}}</button>
+                </div>
+            </div>
             {{#if card}}
             <div class="ona-card" role="{{card.role}}" data-ona-state="{{card.state}}">
                 {{#if card.busy}}<span class="ona-turning" aria-hidden="true"></span>{{/if}}

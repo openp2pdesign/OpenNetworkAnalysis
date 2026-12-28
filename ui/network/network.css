@@ -97,9 +97,15 @@
     border-radius: 0.25rem;
     overflow: hidden;
 }
+.ona .ona-view,
 .ona .ona-drawing {
     position: absolute;
     inset: 0;
+}
+.ona .ona-zoom {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
 }
 .ona .ona-grid,
 .ona .ona-layer {
@@ -371,7 +377,7 @@
         order: 1;
         align-self: stretch;
     }
-    .ona .ona-drawing {
+    .ona .ona-view {
         position: relative;
         inset: auto;
         order: 2;
@@ -392,6 +398,9 @@
     }
     .ona .ona-chosen:not(:has(*)) {
         display: none;
+    }
+    .ona .ona-name {
+        scroll-margin-bottom: 8rem;
     }
     /* One row, which scrolls */
     .ona .ona-measures {
