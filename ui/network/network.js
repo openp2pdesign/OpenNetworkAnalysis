@@ -407,7 +407,11 @@ Template.OnaNetwork.events({
     'change [data-ona-communities]': (event, instance) => change(instance, instance.communities, event.currentTarget.checked),
     // While it moves only the number is written; the service is asked at the end
     'input [data-ona-resolution]': (event, instance) => instance.resolutionShown.set(Number(event.currentTarget.value)),
-    'change [data-ona-resolution]': (event, instance) => change(instance, instance.resolution, Number(event.currentTarget.value)),
+    'change [data-ona-resolution]': function(event, instance) {
+        const resolution = Number(event.currentTarget.value);
+        instance.resolutionShown.set(resolution);
+        change(instance, instance.resolution, resolution);
+    },
     'click [data-ona-zoom]': function(event, instance) {
         const { drawing } = instance;
         if (drawing) ({ in: drawing.zoomIn, out: drawing.zoomOut, fit: drawing.fit })[event.currentTarget.dataset.onaZoom]();
