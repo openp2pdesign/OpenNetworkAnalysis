@@ -1,4 +1,4 @@
-// The view "Our network": the numbers on the screen, what each choice asks for, every state, the drawing at 1440, 820 and
+// The view "Network": the numbers on the screen, what each choice asks for, every state, the drawing at 1440, 820 and
 // 390px, and what is left after closing. PASS/FAIL per case, ends with ALL PASS.
 // Usage: (platform) tests/run network.js [out.json]   One or two minutes. ONLY=numbers,widths runs only these parts.
 // The app must run with ANALYSIS_URL=http://127.0.0.1:8099, as for the platform's networks.js (another address: the same
@@ -79,7 +79,7 @@ const written = (measure, v) => v === null ? '–' : /degree/.test(measure) ? St
   // The numbers are the method's; each choice asks only for what it needs
   const numbers = async () => {
     const p = await page('anna'); await open(p); await settled(p);
-    check('the address is our-network, the title has %%%', await p.$eval('[data-view=ona-our-network]', e => e.getAttribute('href')) === '?view=our-network' && /^Our network · .* · %%%OpenNetworkAnalysis$/.test(await p.title()), await p.title());
+    check('the address is network, the title has %%%', await p.$eval('[data-view=ona-network]', e => e.getAttribute('href')) === '?view=network' && /^Network · .* · %%%OpenNetworkAnalysis$/.test(await p.title()), await p.title());
     const first = await asked(p);
     check('at the start: one question, both networks with the edges, only the degree', JSON.stringify(first) === JSON.stringify([{ networks: ['discussions', 'changes'], measures: ['degree'], edges: true }]), first);
     check('All edges: everybody with edges has the same size, a sentence says why', await inDrawing(p, 'new Set(arg.map(id => d.radiusOf(id).toFixed(3))).size', PEOPLE.slice(0, 22).map(idOf)) === 1 && /not measured together/.test(await p.textContent('[data-ona-sentence]')) && !await p.$('[data-ona-measure]'));
@@ -181,20 +181,22 @@ const written = (measure, v) => v === null ? '–' : /degree/.test(measure) ? St
   };
 
   // The three widths: the same places, the names, no page wider than the screen
+  // (a project of its own: with eight people there at once, the platform's header is wider than a phone)
   const widths = async () => {
-    const places = {};
+    const places = {}, u = 'w' + t, { pid, ids } = await fill(db, { suffix: u }), idOf = name => ids[PEOPLE.indexOf(name)];
     for (const [width, height, who, least] of [[1440, 900, 'elif', 23], [820, 1180, 'farid', 22], [390, 844, 'greta', 15]]) {
-      const p = await page(who, { width, height }); await open(p); await settled(p); await wait(500); await shot(p, width + '-all');
+      const p = await page(who + 'w', { width, height }); await open(p, pid); await settled(p); await wait(500); await shot(p, width + '-all');
       const read = () => inDrawing(p, 'arg.map(id => { const q = d.pointAt(d.pixelOfPerson(id)); return [Math.round(q.x), Math.round(q.y)]; })', ids);
       const start = JSON.stringify(await read()), written = await inDrawing(p, 'd.names().length'); places[width] = start;
       check(width + ': names written: ' + written + ' of 25', written >= least);
       await show(p, '[data-ona-network=discussions]'); await wait(300); await shot(p, width + '-discussions'); await p.click('[data-ona-measure=betweenness]'); await settled(p); await p.click('[data-ona-communities]'); await settled(p); await wait(300); await shot(p, width + '-communities');
       check(width + ': people don’t move when a choice changes', JSON.stringify(await read()) === start);
-      check(width + ': the page is not wider than the screen', await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && document.querySelector('.omp-shell-main').scrollWidth <= document.querySelector('.omp-shell-main').clientWidth + 1));
+      check(width + ': the page is not wider than the screen', await p.evaluate(width => document.documentElement.scrollWidth <= width && document.querySelector('.omp-shell-main').scrollWidth <= document.querySelector('.omp-shell-main').clientWidth + 1, width));
+      check(width + ': no name under a panel or a button', await inDrawing(p, `(() => { const r = element.querySelector('.ona-drawing').getBoundingClientRect(), over = [...element.querySelectorAll('.ona-panel, .ona-zoom')].map(e => e.getBoundingClientRect()), pen = document.createElement('canvas').getContext('2d'); pen.font = '500 12px ' + getComputedStyle(element.querySelector('.ona-drawing')).fontFamily; return d.names().every(n => { const w = pen.measureText(n.text).width / 2 - 1, x = r.left + n.x, y = r.top + n.y; return !over.some(b => x - w < b.right && x + w > b.left && y - 5 < b.bottom && y + 5 > b.top); }); })()`));
       await p.$eval('.ona-view', e => e.scrollIntoView({ block: 'center' })); await wait(200);
       const q = await inDrawing(p, `(() => { const q = d.pixelOfPerson(arg), r = element.querySelector('.ona-drawing').getBoundingClientRect(); return { x: r.left + q.x, y: r.top + q.y }; })()`, idOf('mira'));
       if (width < 1000) await p.touchscreen.tap(q.x, q.y); else await p.mouse.click(q.x, q.y);
-      await wait(700); await shot(p, width + '-person'); check(width + ': choosing a person', (await p.textContent('.ona-name').catch(() => '')) === 'mira' + t);
+      await wait(700); await shot(p, width + '-person'); check(width + ': choosing a person', (await p.textContent('.ona-name').catch(() => '')) === 'mira' + u);
       await show(p, '[data-ona-network=changes]'); await wait(300); await shot(p, width + '-changes'); await p.context().close();
     }
     check('the same places at every width and for everybody', new Set(Object.values(places)).size === 1);
@@ -215,17 +217,61 @@ const written = (measure, v) => v === null ? '–' : /degree/.test(measure) ? St
   };
   const leaves = async () => {
     const p = await page('ines'); await open(p); await settled(p);
-    const round = async whole => { await p.click('[data-view=view-overview]'); await p.waitForSelector('.ona-network', { state: 'detached' }); const left = await p.evaluate(() => ({ canvases: document.querySelectorAll('canvas').length, contexts: window.zq.contexts.filter(c => !c.isContextLost()).length, listeners: window.zq.listeners })); await p.click('[data-view=ona-our-network]'); await p.waitForSelector('.ona-network'); if (whole) await settled(p); return left; };
+    const round = async whole => { await p.click('[data-view=view-overview]'); await p.waitForSelector('.ona-network', { state: 'detached' }); const left = await p.evaluate(() => ({ canvases: document.querySelectorAll('canvas').length, contexts: window.zq.contexts.filter(c => !c.isContextLost()).length, listeners: window.zq.listeners })); await p.click('[data-view=ona-network]'); await p.waitForSelector('.ona-network'); if (whole) await settled(p); return left; };
     const first = await round(true); let last; for (let i = 0; i < 10; i++) last = await round(i % 3 !== 2);
     last = await round(true); await settled(p);
     check('opened and closed ten times, also while it was loading: nothing is left', last.contexts === 0 && last.listeners <= first.listeners && last.canvases === first.canvases, { first, last });
     await p.context().close();
   };
 
-  const parts = { numbers, states, changes, cannot, widths, hands, leaves }, only = process.env.ONLY ? process.env.ONLY.split(',') : Object.keys(parts);
+  // Two networks in one page: other people, other colours, other choices
+  const twice = async () => {
+    const other = await fill(db, { suffix: 'v' + t }), some = other.ids.slice(0, 13), p = await page('annav');
+    await open(p, other.pid); await settled(p); await asked(p);
+    // The first is the view. The second, under it: about half of the people, renamed, and only their edges
+    await p.evaluate(([project, ids]) => {
+      const first = document.querySelector('.ona-network'), look = JSON.parse(JSON.stringify(Blaze.getView(first, 'Template.OnaNetwork').templateInstance().look));
+      look.background = '#eef6ee'; look.lines.discussions.normal = '#d08080'; look.gradient = ['#ffffff', '#ffdddd', '#ffaaaa', '#dd5555', '#990000'];
+      const inside = new Set(ids), only = object => Object.fromEntries(Object.entries(object).filter(([id]) => inside.has(id)));
+      window.zq.second = [];
+      const source = { ask: async options => {
+        window.zq.second.push(options); const asking = Meteor.callAsync('projectNetwork', project, options); window.zq.asked.pop(); const answer = await asking;
+        for (const { periods } of Object.values(answer.measures)) for (const period of periods) period.people = only(period.people);
+        answer.people = answer.people.filter(({ id }) => inside.has(id)).map(({ id }, i) => ({ id, username: 'other ' + i })); answer.nodes = answer.nodes.filter(({ id }) => inside.has(id));
+        if (answer.edges) answer.edges = answer.edges.filter(e => inside.has(e.source) && inside.has(e.target));
+        return answer;
+      } };
+      const place = document.createElement('div'); place.id = 'second'; place.style.height = '700px'; document.querySelector('.omp-shell-main').append(place);
+      window.zq.view = Blaze.renderWithData(Template.OnaNetwork, { source, look }, place);
+    }, [other.pid, some]);
+    const both = () => p.evaluate(() => [...document.querySelectorAll('.ona-network')].map(n => {
+      const { drawing: d, people } = Blaze.getView(n, 'Template.OnaNetwork').templateInstance(), all = people.get() ? people.get().people : [], text = s => (n.querySelector(s) || { textContent: null }).textContent;
+      return { phase: n.dataset.phase, network: n.dataset.network, measure: (n.querySelector('[data-ona-measure][aria-pressed=true]') || { dataset: {} }).dataset.onaMeasure || null, communities: !!(n.querySelector('[data-ona-communities]') || {}).checked,
+        resolution: text('.ona-range output'), chosen: text('.ona-name'), people: all.length, background: n.querySelector('.ona-drawing').style.backgroundColor, names: d && d.names().map(x => x.text).sort().join(),
+        places: d && JSON.stringify(all.map(({ id }) => { const q = d.pointAt(d.pixelOfPerson(id)); return [Math.round(q.x), Math.round(q.y)]; })), zoom: d && all.length ? d.radiusOf(all[0].id) : null };
+    }));
+    const quiet = async () => { await wait(100); await p.waitForFunction(() => document.querySelectorAll('.ona-choices').length === 2 && !document.querySelector('.ona-card'), null, { timeout: 30000 }); };
+    const press = async selector => { await p.$eval('#second ' + selector, e => e.click()); await quiet(); };
+    await quiet(); await wait(500); const [a0, b0] = await both();
+    check('two networks: each has its people and its colours', a0.people === 25 && b0.people === 13 && /other/.test(b0.names) && !/other/.test(a0.names) && a0.background !== b0.background, { first: [a0.people, a0.background], second: [b0.people, b0.background] });
+    await press('[data-ona-network=discussions]'); await press('[data-ona-measure=pagerank]'); await press('[data-ona-communities]');
+    await p.$eval('#second [data-ona-resolution]', e => { e.value = 1.4; for (const type of ['input', 'change']) e.dispatchEvent(new Event(type, { bubbles: true })); }); await quiet();
+    await press('[data-ona-zoom=in]'); await wait(500);
+    const { name, ...q } = await p.evaluate(id => { const n = document.querySelector('#second .ona-network'), { drawing: d, people } = Blaze.getView(n, 'Template.OnaNetwork').templateInstance(); n.scrollIntoView({ block: 'center' }); const r = n.querySelector('.ona-drawing').getBoundingClientRect(), c = d.pixelOfPerson(id); return { name: people.get().names.get(id), x: r.left + c.x, y: r.top + c.y }; }, some[0]);
+    await p.mouse.click(q.x, q.y); await wait(700); await shot(p, '1440-two'); const [a1, b1] = await both();
+    check('two networks: the choices of the second change only the second', JSON.stringify(a1) === JSON.stringify(a0) && b1.network === 'discussions' && b1.measure === 'pagerank' && b1.communities && b1.resolution === '1.4' && b1.zoom !== b0.zoom && b1.chosen === name, { before: a0, after: a1, second: b1 });
+    check('two networks: each asks only its own source', (await asked(p)).length === 0 && await p.evaluate(() => window.zq.second.length) >= 3);
+    await p.$eval('.ona-network [data-ona-network=changes]', e => e.click()); await quiet(); await wait(300); const [a2, b2] = await both();
+    check('two networks: a choice of the first changes only the first', a2.network === 'changes' && a2.places === a0.places && JSON.stringify(b2) === JSON.stringify(b1), { before: b1, after: b2 });
+    await p.evaluate(() => { Blaze.remove(window.zq.view); document.getElementById('second').remove(); }); await show(p, '[data-ona-network=discussions]'); await p.click('[data-ona-zoom=in]'); await wait(500); const [a3] = await both();
+    check('two networks: one closes, the other goes on', a3.network === 'discussions' && a3.zoom !== a2.zoom && a3.places === a0.places && await p.evaluate(() => window.zq.contexts.filter(c => !c.isContextLost()).length > 0), a3);
+    await p.context().close();
+  };
+
+  const parts = { twice, numbers, states, changes, cannot, widths, hands, leaves }, only = process.env.ONLY ? process.env.ONLY.split(',') : Object.keys(parts);
   const run = name => parts[name]().catch(e => check(name + ': the part ended', false, String(e && e.stack).slice(0, 600)));
   // Two at a time: each has its own person, and the drawings need the processor
-  const rows = [['numbers', 'cannot', 'leaves'], ['states', 'changes', 'hands', 'widths']];
+  const rows = [['numbers', 'cannot', 'leaves'], ['states', 'changes', 'hands', 'widths', 'twice']];
   await Promise.all(rows.map(async row => { for (const name of row) if (only.includes(name)) await run(name); }));
   check('no errors in the pages', !pageErrors.length, pageErrors.slice(0, 5));
   await b.close(); await client.close(); server.close(); server.closeAllConnections();

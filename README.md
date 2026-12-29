@@ -2,7 +2,7 @@
 
 A product of [OpenMetaPlatform](https://github.com/openp2pdesign/OpenMetaPlatform). It shows **the network of the people of a project**: who answers and mentions whom in the discussions, and who changes the same things.
 
-This is stage 1: one view, **Our network**. Later it will be a part of the Meta-Design layer, beside OpenMetaDesign, with the same code.
+This is stage 1: one view, **Network**. Later it will be a part of the Meta-Design layer, beside OpenMetaDesign, with the same code. A later view, in Design, will be called **Network Analysis**: it is for the networks that a group studies.
 
 ## What it does
 
@@ -58,8 +58,8 @@ On a phone in the same Wi-Fi: `http://<IP>:3200`, with the number of `$IP`.
 |---|---|
 | `product.json`, `both.js`, `server.js`, `client.js` | the product's declaration, for the platform |
 | `brand.js`, `files.js`, `tokens.json`, `public/` | the brand. `files.js` is the only place with the address of the product's files. **The logos are provisional**: put others in `public/`, with the same names |
-| `ui/our_network.js`, `.html` | the view: its source is the method `projectNetwork` |
-| `ui/our_network_look.js` | **all the colours and sizes of the drawing**, and only here |
+| `ui/network_view.js`, `.html` | the view: its source is the method `projectNetwork` |
+| `ui/network_look.js` | **all the colours and sizes of the drawing**, and only here |
 | `ui/network/` | a network with its choices, for any source and any look: `network.js` (choices, states, texts), `drawing.js` (sigma.js), `place.js` (the places), `appearance.js` (sizes and colours from numbers), `names.js` (which names are written), `data.js` (lines and sums) |
 | `i18n/en.i18n.json` | the texts |
 | `tests/` | see [tests/app/README.md](tests/app/README.md) |

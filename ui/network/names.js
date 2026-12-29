@@ -2,11 +2,13 @@
 // circle: when there is no room, the first ones of the list win. No page here:
 // also used by the tests.
 //
-//   chooseNames(people, { width, height, line })
+//   chooseNames(people, { width, height, line, covers })
 //     people  [{ id, x, y, radius, text, wide (the width of the text), always }]
 //             in the order of who comes first; all of them, also those whose
 //             name is not wanted (text: ''), because of their circles
 //     line    the height of a line of text
+//     covers  [{ left, top, right, bottom }]: what is over the drawing (panels,
+//             buttons), where a name can't be read
 //     -> [{ id, text, x, y }]  x: the middle of the text, y: the middle of the line
 //
 // always: written also when there is no free place (the person chosen).
@@ -34,9 +36,10 @@ const boxes = function(size) {
     };
 };
 
-export function chooseNames(people, { width, height, line }) {
+export function chooseNames(people, { width, height, line, covers = [] }) {
     const inside = people.filter(p => p.x > -p.radius && p.x < width + p.radius && p.y > -p.radius && p.y < height + p.radius);
     const taken = boxes(80);
+    covers.forEach(taken.add);
     inside.forEach(p => taken.add({ circleOf: p.id, left: p.x - p.radius, right: p.x + p.radius, top: p.y - p.radius, bottom: p.y + p.radius }));
     const names = [];
     inside.forEach(function(p) {

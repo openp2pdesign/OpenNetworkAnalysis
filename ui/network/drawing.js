@@ -24,7 +24,7 @@ const TRANSPARENT = 'rgba(0,0,0,0)';
 const LONGEST_NAME = 20;
 const shorten = name => (name.length > LONGEST_NAME ? name.slice(0, LONGEST_NAME - 1) + '…' : name);
 
-export function createDrawing(root, { people, lines, placed, look, words, font, onChoose }) {
+export function createDrawing(root, { people, lines, placed, look, words, font, onChoose, covers = () => [] }) {
     const { places, ring, box, unit } = placed;
     const add = function(parent, tag, className) {
         const element = parent.ownerDocument.createElement(tag);
@@ -264,7 +264,7 @@ export function createDrawing(root, { people, lines, placed, look, words, font, 
             return { id, x: pixel.x, y: pixel.y, radius, text, wide: wideOf(text), always: first || id === pointed };
         });
         const pointedFirst = pointed === null ? all : all.filter(p => p.id === pointed).concat(all.filter(p => p.id !== pointed));
-        written = chooseNames(pointedFirst, { width: size.width, height: size.height, line: look.names.size + 3 });
+        written = chooseNames(pointedFirst, { width: size.width, height: size.height, line: look.names.size + 3, covers: covers() });
         pen.strokeStyle = look.background;
         pen.lineWidth = 3;
         written.concat(numbers).forEach(function(name) {
@@ -326,6 +326,8 @@ export function createDrawing(root, { people, lines, placed, look, words, font, 
             room = next;
             measureAgain();
         },
+        // When what is over the drawing has changed (covers)
+        placeNames: () => { if (!stopped) drawOver(); },
         zoomIn: () => sigma.getCamera().zoomIn(),
         zoomOut: () => sigma.getCamera().zoomOut(),
         fit: () => sigma.getCamera().animate(whole, { duration: 200 }),

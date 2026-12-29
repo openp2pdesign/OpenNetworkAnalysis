@@ -1,7 +1,7 @@
 /* A network, its choices and its legend (network.html). From 640px of its own
    width the panels are over the drawing; below, everything is in a column and
    the page scrolls. The colours of the drawing are not here: the view gives
-   them (ui/our_network_look.js). */
+   them (ui/network_look.js). */
 .ona.ona-network {
     --ona-button: #236a9c;
     --ona-button-pointed: #1f628f;

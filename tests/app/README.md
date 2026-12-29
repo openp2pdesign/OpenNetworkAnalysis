@@ -4,7 +4,7 @@ Without the app, from the platform's folder: `bin/check-product` checks the cont
 
 With the app running and this product in the slot:
 
-- **`network.js`**: the view. The numbers on the screen are those of the method; each choice asks only for what it needs; every state; the three widths, with screenshots; the keyboard; nothing left after ten openings.
+- **`network.js`**: the view. The numbers on the screen are those of the method; each choice asks only for what it needs; every state; the three widths, with screenshots; two networks in one page, with other data, colours and choices; the keyboard; nothing left after ten openings.
 
       ANALYSIS_REAL_URL=http://127.0.0.1:8010 BASE=http://localhost:3200 tests/run network.js
 

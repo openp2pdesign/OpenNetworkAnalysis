@@ -6,7 +6,7 @@
 // (docs/platform/NETWORKS.md): people, edges, measures, actionsSign,
 // calculatedAt, old, made_with, cite. The options are the same too: networks,
 // measures, resolution, edges. It fails with the same errors.
-// look: ui/our_network_look.js.
+// look: ui/network_look.js.
 //
 // Everything is kept in the template's instance: two networks in one page have
 // different data and choices. The numbers all come from the source: nothing is
@@ -135,7 +135,8 @@ Template.OnaNetwork.onCreated(function() {
             instance.drawing = createDrawing(element, {
                 people, lines, placed, look, font: getComputedStyle(element).fontFamily,
                 words: { wheel: t('ona_zoom_wheel'), appleWheel: t('ona_zoom_wheel_apple'), touch: t('ona_zoom_touch') },
-                onChoose: instance.choose
+                onChoose: instance.choose,
+                covers: instance.covers
             });
         }
         instance.phase.set(placed ? 'ready' : 'empty');
@@ -209,6 +210,14 @@ Template.OnaNetwork.onCreated(function() {
         }
     };
 
+    // The panels and the buttons over the drawing, in its pixels
+    instance.covers = function() {
+        if (instance.view.isDestroyed) return [];
+        const { left, top, right, bottom } = instance.find('.ona-drawing').getBoundingClientRect();
+        return instance.findAll('.ona-panel, .ona-zoom').map(each => each.getBoundingClientRect())
+            .filter(box => box.width && box.left < right && box.right > left && box.top < bottom && box.bottom > top)
+            .map(box => ({ left: box.left - left, top: box.top - top, right: box.right - left, bottom: box.bottom - top }));
+    };
     // Whether the panels are over the drawing: network.css decides
     instance.isWide = () => !!getComputedStyle(instance.find('.ona-network')).getPropertyValue('--ona-wide').trim();
     instance.choose = function(chosen) {
@@ -241,6 +250,10 @@ Template.OnaNetwork.onRendered(function() {
     instance.autorun(function() {
         if (instance.phase.get() !== 'ready' || !instance.drawing) return;
         instance.drawing.show({ network: instance.network.get(), chosen: instance.chosen.get(), looks: instance.looks().looks });
+        // The panels change after this
+        instance.choicesOpen.get();
+        const { drawing } = instance;
+        Tracker.afterFlush(() => drawing.placeNames());
     });
     // The panels over the drawing: Fit leaves their column free
     instance.autorun(function() {
@@ -424,5 +437,9 @@ Template.OnaNetwork.events({
     'click .ona-choices > summary': function(event, instance) {
         event.preventDefault();
         instance.choicesOpen.set(!instance.choicesOpen.get());
+    },
+    // The browser opens and closes this one, after the click
+    'click .ona-legend > summary': function(event, instance) {
+        setTimeout(() => { if (instance.drawing) instance.drawing.placeNames(); }, 50);
     }
 });

@@ -1,5 +1,5 @@
 // Sizes and colours, from the numbers and from the look that the view gives
-// (ui/our_network_look.js). The drawing and the legend both take them from
+// (ui/network_look.js). The drawing and the legend both take them from
 // here, so they always agree. Sizes are the ones of a circle's radius, in the
 // units of the drawing (place.js). No Meteor: also used by the tests.
 

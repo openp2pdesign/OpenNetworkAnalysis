@@ -6,7 +6,7 @@ import { linesOf, aboutPerson, periodOf, writeNumber } from '../ui/network/data.
 import { gradientColour, peopleLook, legendValues, legendWeights } from '../ui/network/appearance.js';
 import { placePeople } from '../ui/network/place.js';
 import { chooseNames } from '../ui/network/names.js';
-import { ourNetworkLook as look } from '../ui/our_network_look.js';
+import { networkLook as look } from '../ui/network_look.js';
 
 const edge = (network, source, target, date) => ({ id: network + source + target + date, network, source, target, directed: network === 'discussions', interaction: 'mentioned', date });
 const EDGES = [edge('discussions', 'ben', 'anna', '2026-03-02'), edge('discussions', 'anna', 'ben', '2026-03-05'), edge('discussions', 'ben', 'anna', '2026-03-04'),
@@ -87,6 +87,10 @@ test('names never cover each other or a circle; the first ones win; the chosen o
     const meets = (a, b) => a.x - a.w < b.x + b.w && b.x - b.w < a.x + a.w && a.y - a.h < b.y + b.h && b.y - b.h < a.y + a.h;
     const boxes = names.filter(({ id }) => id !== 'n59').map(({ x, y }) => ({ x, y, w: 21.9, h: 7.4 }));
     boxes.forEach((a, i) => boxes.slice(i + 1).forEach(b => assert.ok(!meets(a, b))));
+    // Nothing under a panel
+    const panel = { left: 0, top: 0, right: 200, bottom: 300 };
+    const beside = chooseNames(people, { width: 400, height: 300, line: 15, covers: [panel] }).filter(({ id }) => id !== 'n59');
+    assert.ok(beside.length > 3 && beside.every(({ x }) => x - 21.9 >= 200));
     // From the middle of a circle to the nearest point of a name
     const away = (a, p) => Math.hypot(Math.max(0, Math.abs(p.x - a.x) - a.w), Math.max(0, Math.abs(p.y - a.y) - a.h));
     boxes.forEach(a => people.forEach(p => assert.ok(away(a, p) >= p.radius - 0.1)));

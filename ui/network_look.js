@@ -1,8 +1,8 @@
-// The colours and the sizes of the view "Our network": all of them are here,
+// The colours and the sizes of the view "Network": all of them are here,
 // and only here. The drawing (ui/network/) has none of its own, because
 // another view can have other colours. (The colours of the buttons are in
 // tokens.json and ui/network/network.css.)
-export const ourNetworkLook = {
+export const networkLook = {
     background: '#FAF4EE',
     grid: '#F0DFD0',
     lines: {
