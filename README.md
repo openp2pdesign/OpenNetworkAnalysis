@@ -9,7 +9,7 @@ This is stage 1: one view, **Network**. Later it will be a part of the Meta-Desi
 - **All edges, Discussions, Changes.** Discussions have a direction and changes don't, so they are never measured together. With All edges, everybody looks the same.
 - **Size and colour**: Degree, In-degree and Out-degree (only Discussions), Betweenness, Eigenvector, PageRank, Closeness.
 - **Colour by communities**, with the resolution. Each community also has a number.
-- **Choose a person or a line** to see who, how many, and when.
+- **Choose an actor or a line** to see who, how many, and when.
 - Zoom, Fit, a legend, and when the network was calculated.
 
 The platform calculates all the numbers, with its analysis service (`docs/platform/NETWORKS.md` in the platform). This product calculates only the places of the people, in the browser.
