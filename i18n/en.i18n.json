@@ -41,7 +41,7 @@
   "ona_communities_text": "Actors with more links among them than with the others. A calculation finds them: they are not teams, and they change with the resolution.",
   "ona_communities_size": "The size stays as above.",
   "ona_resolution": "Resolution",
-  "ona_resolution_text": "A higher number gives smaller communities.",
+  "ona_resolution_text": "A higher number gives larger communities, as in Gephi.",
   "ona_legend": "Legend",
   "ona_legend_measure": "Size and colour: __measure__",
   "ona_legend_communities": "Colour and number: communities",
