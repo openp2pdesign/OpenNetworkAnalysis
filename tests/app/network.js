@@ -106,13 +106,18 @@ const written = (measure, v) => v === null ? '–' : /degree/.test(measure) ? St
     }
     check('the numbers, the sizes and the sentences of 12 measures are the method’s and SENTENCES.md’s', !wrong.length, wrong);
     check('each choice asks only for its own network and measure, without the edges; the degree was already there', questions.every(([network, measure, q]) => measure === 'degree' ? !q.length : JSON.stringify(q) === JSON.stringify([{ networks: [network], measures: [measure], edges: false }])), questions.filter(([, m, q]) => q.length !== (m === 'degree' ? 0 : 1)));
-    await show(p, '[data-ona-network=discussions]'); await choices(p); await p.click('[data-ona-communities]'); await settled(p);
+    await show(p, '[data-ona-network=discussions]'); await choices(p); const title = () => p.$eval('.ona-legend p', e => e.textContent.trim()).catch(() => null), titles = [await title()];
+    await p.click('[data-ona-communities]'); await settled(p); titles.push(await title());
     await choose(p, 'anna'); await p.waitForSelector('[data-ona-number=community]');
     const q = await asked(p);
     check('communities: only them are asked, with the resolution; the number is the method’s', JSON.stringify(q) === JSON.stringify([{ networks: ['discussions'], measures: ['community'], edges: false, resolution: 1 }]) && await number(p, 'community') === String(own.measures.discussions.periods[0].people[idOf('anna')].community), q);
     await choices(p); await p.$eval('[data-ona-resolution]', e => { e.value = '1.5'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }); await settled(p);
     const again = await asked(p);
     check('another resolution: asked once, at the end', again.length === 1 && again[0].resolution === 1.5 && (await p.textContent('.ona-range output')) === '1.5', again);
+    // With communities the colour is theirs: the measure is only the size
+    await choices(p); await show(p, '[data-ona-measure=betweenness]'); titles.push(await title());
+    await choices(p); await show(p, '[data-ona-communities]'); titles.push(await title());
+    check('the title of the legend: Size with communities, Size and colour without', JSON.stringify(titles) === JSON.stringify(['Size and colour: Degree', 'Size: Degree', 'Size: Betweenness', 'Size and colour: Betweenness']), titles);
     // Counted here from the edges of the method
     await show(p, '[data-ona-network=all]'); await p.click('[data-ona-close]').catch(() => {}); await choose(p, 'ben'); await p.waitForSelector('.ona-numbers');
     const id = idOf('ben'), count = f => String(own.edges.filter(f).length);
