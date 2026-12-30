@@ -9,7 +9,7 @@ Read first: the platform's student docs, <https://github.com/openp2pdesign/OpenM
 - It will move into a layer, beside other products: relative imports only, one place for the address of its files (`files.js`), every CSS rule under `.ona`, every text key `ona_`, every id `ona-`. English only.
 - `ui/network/` can be in a page twice, with other data and colours: nothing global, no ids, no choice kept outside the template's instance, no colour of its own. Colours and sizes are in `ui/network_look.js`.
 - The numbers come from the platform's method, never from here. Discussions and changes are never measured together.
-- The sentences about the measures were chosen by the author: don't change them without asking. Never write "important", "influential", "central", "well linked" or "isolated" about a person.
+- The sentences about the measures were chosen by the author: don't change them without asking. Never write "important", "influential", "central", "well linked" or "isolated" about an actor.
 - The same data must give the same places: no `Math.random`, no clock, a fixed order in `place.js`.
 - `instance.data` and `instance.view` belong to Blaze. A function given to a template as data is called by Blaze: give an object.
 

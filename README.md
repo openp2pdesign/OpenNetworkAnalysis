@@ -1,6 +1,6 @@
 # OpenNetworkAnalysis
 
-A product of [OpenMetaPlatform](https://github.com/openp2pdesign/OpenMetaPlatform). It shows **the network of the people of a project**: who answers and mentions whom in the discussions, and who changes the same things.
+A product of [OpenMetaPlatform](https://github.com/openp2pdesign/OpenMetaPlatform). It shows **the network of the actors of a project**: who answers and mentions whom in the discussions, and who changes the same things.
 
 This is stage 1: one view, **Network**. Later it will be a part of the Meta-Design layer, beside OpenMetaDesign, with the same code. A later view, in Design, will be called **Network Analysis**: it is for the networks that a group studies.
 
@@ -12,13 +12,13 @@ This is stage 1: one view, **Network**. Later it will be a part of the Meta-Desi
 - **Choose an actor or a line** to see who, how many, and when.
 - Zoom, Fit, a legend, and when the network was calculated.
 
-The platform calculates all the numbers, with its analysis service (`docs/platform/NETWORKS.md` in the platform). This product calculates only the places of the people, in the browser.
+The platform calculates all the numbers, with its analysis service (`docs/platform/NETWORKS.md` in the platform). This product calculates only the places of the actors, in the browser.
 
 Good to know:
 
 - **Only mentions give edges in Discussions for now.** The platform doesn't record yet which message answers which.
 - A change counts after a minute.
-- **The drawing can't be used with a keyboard, or with a screen reader.** The buttons and the choices can, and so can the list of a chosen person's links. But the first person can only be chosen in the drawing. A table for that comes in the next stage.
+- **The drawing can't be used with a keyboard, or with a screen reader.** The buttons and the choices can, and so can the list of a chosen actor's links. But the first actor can only be chosen in the drawing. A table for that comes in the next stage.
 - The drawing needs WebGL 2. Without it, the view says so and the rest of the project works.
 
 ## Try it
@@ -66,7 +66,7 @@ On a phone in the same Wi-Fi: `http://<IP>:3200`, with the number of `$IP`.
 
 **Two networks in one page.** `{{> OnaNetwork source=source look=look}}` has its data and choices for itself, and no ids. `source.ask(options)` returns a promise of an answer as the one of `projectNetwork`. Another view gives another source and other colours.
 
-**The places.** `placePeople()` takes the people and the lines, and gives the places. It works once, on both networks and all the dates, with [ForceAtlas2](https://graphology.github.io/standard-library/layout-forceatlas2.html): the same data give the same places to everybody. Between the circles there is room for the largest size, so nobody moves when the measure changes. When the project has new edges, the places can change.
+**The places.** `placePeople()` takes the actors and the lines, and gives the places. It works once, on both networks and all the dates, with [ForceAtlas2](https://graphology.github.io/standard-library/layout-forceatlas2.html): the same data give the same places to everybody. Between the circles there is room for the largest size, so nobody moves when the measure changes. When the project has new edges, the places can change.
 
 **The libraries** (sigma.js, graphology) are loaded only when the view opens.
 

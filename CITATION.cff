@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use OpenNetworkAnalysis, please cite it as below. It is a product of OpenMetaPlatform (see references)."
 type: software
 title: "OpenNetworkAnalysis"
-abstract: "A product for OpenMetaPlatform: the network of the people of a project, from its discussions and its changes."
+abstract: "A product for OpenMetaPlatform: the network of the actors of a project, from its discussions and its changes."
 authors:
   - family-names: "Menichinelli"
     given-names: "Massimo"

@@ -6,7 +6,7 @@ export const brand = {
     name: 'OpenNetworkAnalysis',
     mark: '%%%',
     title: 'OpenNetworkAnalysis',
-    description: 'The network of the people of a project: who discusses with whom, and who works on the same things.',
+    description: 'The network of the actors of a project: who discusses with whom, and who works on the same things.',
     logo: {
         small: file('logo-small.svg'),
         large: file('logo-large.svg')
