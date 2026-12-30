@@ -44,6 +44,7 @@
   "ona_resolution_text": "A higher number gives larger communities, as in Gephi.",
   "ona_legend": "Legend",
   "ona_legend_measure": "Size and colour: __measure__",
+  "ona_legend_size": "Size: __measure__",
   "ona_legend_communities": "Colour and number: communities",
   "ona_legend_weight": "Width: how many",
   "ona_legend_discussions": "Discussions: who answered or mentioned whom",

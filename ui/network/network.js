@@ -386,7 +386,7 @@ Template.OnaNetwork.helpers({
         };
         if (measured) {
             const { measure, highest } = numbers;
-            legend.title = t('ona_legend_measure', { measure: t(MEASURES.find(({ id }) => id === measure).label) });
+            legend.title = t(numbers.communities ? 'ona_legend_size' : 'ona_legend_measure', { measure: t(MEASURES.find(({ id }) => id === measure).label) });
             legend.circles = legendValues(isWhole(measure), highest).map(value => ({
                 value: writeNumber(measure, value), size: Math.round(sizeOf(look, shareOf(value, highest)) * 1.5), outline,
                 colour: numbers.communities ? 'transparent' : gradientColour(look.gradient, shareOf(value, highest))
